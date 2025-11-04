@@ -1,0 +1,5 @@
+{
+  "name": "AI Text Humanizer & Analyzer",
+  "description": "An application to analyze text for AI generation characteristics and rewrite it to sound more human, highlighting the changes.",
+  "requestFramePermissions": []
+}
