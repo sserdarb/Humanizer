@@ -8,6 +8,7 @@ import ResultDisplay from './components/ResultDisplay';
 import AnalysisReportDisplay from './components/AnalysisReportDisplay';
 import SessionManager from './components/SessionManager';
 import TextGenerator from './components/TextGenerator';
+import { checkSsoSession, ToolboxUser } from './services/authService';
 import SummaryDisplay from './components/SummaryDisplay';
 
 declare const mammoth: any;
@@ -249,6 +250,7 @@ const translations: { [key: string]: Translations } = {
 
 const App: React.FC = () => {
   const [language, setLanguage] = useState<'tr' | 'en'>('tr');
+  const [currentUser, setCurrentUser] = useState<ToolboxUser | null>(null);
   const t = translations[language];
 
   const [history, setHistory] = useState<string[]>(['']);
@@ -286,6 +288,13 @@ const App: React.FC = () => {
   const isInitialLoad = useRef(true);
 
   // Effect to load state on initial render
+  // Identify the current user via the shared PPG toolbox-auth SSO
+  // session (set by the panel's SSO redirect). This tool has no local
+  // login of its own.
+  useEffect(() => {
+    checkSsoSession().then(setCurrentUser);
+  }, []);
+
   useEffect(() => {
     if (!isInitialLoad.current) return;
     isInitialLoad.current = false;
