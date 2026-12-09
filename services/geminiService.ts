@@ -1,11 +1,12 @@
 import { GoogleGenAI, Type, GenerateContentResponse, GenerateImagesResponse } from "@google/genai";
 import { AnalysisReport, AnalysisSegment, ProgressCallback } from '../types';
 
-if (!process.env.API_KEY) {
-    throw new Error("API_KEY environment variable not set");
-}
-
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// Gemini anahtarı tarayıcıya gömülmez: istekler aynı kökenli nginx vekilinden
+// geçer; vekil PPG toolbox oturumunu doğrular ve anahtarı sunucuda ekler.
+const ai = new GoogleGenAI({
+    apiKey: 'sunucu-vekili',
+    httpOptions: { baseUrl: `${window.location.origin}/toolbox/humanizer/gemini/` },
+});
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -500,7 +501,7 @@ export const generateInitialText = async (topic: string, qaPairs: { question: st
   try {
     const prompt = generateInitialTextPrompt(topic, qaPairs, language);
     const responsePromise = ai.models.generateContent({
-      model: 'gemini-2.5-pro',
+      model: 'gemini-2.5-flash',
       contents: prompt,
     });
 
@@ -581,7 +582,7 @@ export const extractCharacterProfiles = async (fullText: string, language: 'tr' 
     try {
         const prompt = getExtractCharactersPrompt(fullText, language);
         const responsePromise = ai.models.generateContent({
-            model: 'gemini-2.5-pro',
+            model: 'gemini-2.5-flash',
             contents: prompt,
             config: {
                 responseMimeType: "application/json",

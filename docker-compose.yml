@@ -2,10 +2,9 @@ services:
   humanizer:
     build:
       context: .
-      args:
-        GEMINI_API_KEY: ${GEMINI_API_KEY}
     image: ppg-humanizer:local
     container_name: ppg-humanizer
+    env_file: .env
     restart: always
     networks: [coolify]
     labels:
